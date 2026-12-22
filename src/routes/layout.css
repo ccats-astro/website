@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+/*
+ * Dark mode is switched by a "dark" class on <html>. A small script in
+ * src/app.html sets it before the page is painted, so the page does not flash.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+	--font-sans:
+		'Roboto Variable', Roboto, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Arial,
+		sans-serif;
+	/* Shared width of the centered header, main content and footer. */
+	--container-content: 900px;
+}
+
+/*
+ * Colours. The light values are set on :root and the dark ones on .dark, so a
+ * component only writes e.g. `text-ink` or `bg-page` and is right in both modes.
+ * The accent colour is #800000.
+ */
+@theme inline {
+	--color-page: var(--page);
+	--color-tint: var(--tint);
+	--color-line: var(--line);
+	--color-ink: var(--ink);
+	--color-soft: var(--soft);
+	--color-accent: var(--accent);
+	--color-on-accent: var(--on-accent);
+}
+
+:root {
+	color-scheme: light;
+	--page: #ffffff;
+	--tint: #f5f5f5;
+	--line: #d4d4d4;
+	--ink: #171717;
+	--soft: #525252;
+	--accent: #800000;
+	--on-accent: #ffffff;
+}
+
+.dark {
+	color-scheme: dark;
+	--page: #0a0a0a;
+	--tint: #171717;
+	--line: #262626;
+	--ink: #e5e5e5;
+	--soft: #a3a3a3;
+	/* A lighter shade of the accent colour, which is too dark to read on a dark background. */
+	--accent: #d98c8c;
+	--on-accent: #1a0a0a;
+}
+
+@layer base {
+	html {
+		/* A little larger than the browser's usual 16px reading size. */
+		font-size: 112.5%;
+	}
+
+	body {
+		background-color: var(--page);
+		color: var(--ink);
+	}
+
+	/* One visible focus ring for everything that can be focused with the keyboard. */
+	:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+}
