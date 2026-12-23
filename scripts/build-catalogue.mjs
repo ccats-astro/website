@@ -15,10 +15,11 @@
  *
  * Runs automatically before `npm run dev` and `npm run build`.
  */
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { decompress } from 'fzstd';
 import { parquetReadObjects } from 'hyparquet';
+import { loadEnv } from 'vite';
 import { displayLabel, positionLabel, toId } from './naming.mjs';
 
 const SOURCE = 'data/clusters.parquet';
@@ -46,6 +47,19 @@ main().catch((error) => {
 });
 
 async function main() {
+	const mode = process.argv[2] ?? 'production';
+	const env = loadEnv(mode, process.cwd(), 'PUBLIC_');
+	const early = env.PUBLIC_EARLY_VERSION !== 'false';
+
+	if (early) {
+		await rm(OUTPUT, { force: true });
+		console.log(
+			'Early version enabled: skipping catalogue conversion and removing any stale ' +
+				`${OUTPUT}. Neither ${SOURCE} nor ${OUTPUT} is required.`
+		);
+		return;
+	}
+
 	const rows = await readParquet(SOURCE);
 	const clusters = buildEntries(rows);
 	await writeJson(OUTPUT, { generated: new Date().toISOString().slice(0, 10), clusters });

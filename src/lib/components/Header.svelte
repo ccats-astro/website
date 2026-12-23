@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { resolve } from '$app/paths';
+	import { asset, resolve } from '$app/paths';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 
 	const pathname = $derived(page.url.pathname);
+	const exploreHref = asset('explore.html');
 
 	/** The catalogue is the home page and the pages of its entries. */
 	const catalogueIsCurrent = $derived(pathname === '/' || pathname.startsWith('/cluster'));
@@ -42,7 +43,9 @@
 				</li>
 			</ul>
 			<a
-				href={resolve('/explore')}
+				href={exploreHref}
+				data-sveltekit-reload
+				rel="external"
 				class="inline-flex h-9 items-center rounded-md bg-accent px-4 text-base font-medium whitespace-nowrap text-on-accent hover:opacity-90"
 			>
 				Explore in 3D

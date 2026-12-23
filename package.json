@@ -10,10 +10,11 @@
 	"scripts": {
 		"catalogue": "node scripts/build-catalogue.mjs",
 		"experiment:data": "node scripts/build-plot-experiment.mjs",
-		"predev": "node scripts/build-catalogue.mjs",
+		"predev": "node scripts/build-catalogue.mjs development",
 		"dev": "vite dev",
-		"prebuild": "node scripts/build-catalogue.mjs",
+		"prebuild": "node scripts/build-catalogue.mjs production",
 		"build": "vite build",
+		"postbuild": "node scripts/clean-early-build.mjs production",
 		"preview": "vite preview",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
@@ -21,7 +22,8 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test:unit": "node --test \"scripts/**/*.test.mjs\" \"src/**/*.test.ts\"",
-		"test:e2e": "playwright install && playwright test",
+		"test:e2e": "playwright install && playwright test --config playwright.config.ts && playwright test --config playwright.early.config.ts",
+		"test:e2e:early": "playwright install && playwright test --config playwright.early.config.ts",
 		"test": "npm run test:e2e"
 	},
 	"devDependencies": {

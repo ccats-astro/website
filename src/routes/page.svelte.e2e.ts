@@ -91,7 +91,9 @@ test('the header, main content and footer are centered at 900px', async ({ page 
 	}
 });
 
-test('the footer carries the catalogue facts and copyright on every page', async ({ page }) => {
+test('the footer carries catalogue facts, copyright and the download link on every page', async ({
+	page
+}) => {
 	const catalogue = await clusters(page);
 	await page.goto('/');
 
@@ -108,6 +110,10 @@ test('the footer carries the catalogue facts and copyright on every page', async
 		await expect(footer).toContainText('Generated on');
 		await expect(footer).not.toContainText(
 			'The Catalogue of Clusters, Associations, and Tidal Streams'
+		);
+		await expect(footer.getByRole('link', { name: 'Download', exact: true })).toHaveAttribute(
+			'href',
+			'https://zenodo.org/records/25562149'
 		);
 	}
 });
@@ -158,10 +164,6 @@ test('an entry without a name explains its position-based label', async ({ page 
 	await page.goto(`/cluster/${unnamed.id}`);
 	await expect(page.locator('h1')).toHaveText(unnamed.label);
 	await expect(page.locator('main')).toContainText('This entry has no name in the catalogue.');
-	await expect(page.getByRole('link', { name: 'How these labels are made' })).toHaveAttribute(
-		'href',
-		'/about/names-and-web-addresses'
-	);
 });
 
 test('the results can be sorted by a parameter in both directions', async ({ page }) => {
@@ -210,19 +212,24 @@ test('the colour scheme can be switched and survives a reload', async ({ page })
 	await expect(page.locator('html')).toHaveClass(/dark/);
 });
 
-test('the About pages and the 3D placeholder are reachable', async ({ page }) => {
+test('the About page and the standalone 3D figure are reachable', async ({ page }) => {
 	await page.goto('/about');
-	await page.getByRole('link', { name: 'Parameters', exact: true }).click();
-	await expect(page).toHaveURL(/\/about\/parameters$/);
-	await expect(page).toHaveTitle('Parameters · CCATS');
-	await expect(page.locator('article h1')).toHaveText('Parameters');
-	await expect(page.locator('article table')).toBeVisible();
+	await expect(page).toHaveTitle('About · CCATS');
+	await expect(page.locator('article h1')).toBeVisible();
 
 	await page.goto('/');
 	const navigation = page.getByRole('navigation', { name: 'Main' });
 	await navigation.getByRole('link', { name: 'Explore in 3D' }).click();
-	await expect(page).toHaveURL(/\/explore$/);
-	await expect(page.locator('main')).toContainText('The 3D view does not exist yet.');
+	await expect(page).toHaveURL(/\/explore\.html$/);
+	await expect(page).toHaveTitle('CCATS: star clusters in Gaia DR4');
+});
+
+test('the prerendered legacy Explore redirect reaches the standalone figure', async ({ page }) => {
+	// Request the file explicitly because Vite preview's clean-URL handling
+	// otherwise bypasses the directory index containing the SvelteKit redirect.
+	await page.goto('/explore/index.html');
+	await expect(page).toHaveURL(/\/explore\.html$/);
+	await expect(page).toHaveTitle('CCATS: star clusters in Gaia DR4');
 });
 
 test('an unknown address returns a rendered 404 page', async ({ page }) => {

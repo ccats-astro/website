@@ -1,6 +1,5 @@
 <script lang="ts">
 	import ParameterTable from '#lib/components/ParameterTable.svelte';
-	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -24,19 +23,10 @@
 		<p class="mt-3 max-w-prose text-sm text-soft">
 			This entry has no name in the catalogue. The label above is made from its position on the sky,
 			and it will change if the position does.
-			<a href={resolve('/about/names-and-web-addresses')} class="text-accent hover:underline">
-				How these labels are made
-			</a>
 		</p>
 	{/if}
 
 	<div class="mt-8">
 		<ParameterTable {cluster} />
-		<p class="mt-3 text-sm text-soft">
-			Values are rounded for display.
-			<a href={resolve('/about/parameters')} class="text-accent hover:underline">
-				About the parameters
-			</a>
-		</p>
 	</div>
 </div>

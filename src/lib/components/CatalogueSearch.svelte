@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
+	import type { AssetPath } from '$app/types';
 	import { nextSort, search } from '#lib/catalogue/search.js';
 	import type { Sort, SortColumn } from '#lib/catalogue/search.js';
 	import type { CatalogueFile, Cluster } from '#lib/catalogue/types.js';
@@ -9,6 +10,9 @@
 
 	/** How many matches are listed at most. */
 	const LIMIT = 100;
+
+	// This generated file is intentionally absent in early builds, so it may be missing from AssetPath.
+	const CATALOGUE_ASSET = 'data/clusters.json' as AssetPath;
 
 	/** The whole catalogue once it is loaded, or null before that. It is large and never changed, so it is not made deeply reactive. */
 	let catalogue: Cluster[] | null = $state.raw(null);
@@ -51,7 +55,7 @@
 	async function load(): Promise<void> {
 		failed = false;
 		try {
-			const response = await fetch(asset('data/clusters.json'));
+			const response = await fetch(asset(CATALOGUE_ASSET));
 			if (!response.ok) {
 				throw new Error(`The server answered with status ${response.status}.`);
 			}

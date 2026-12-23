@@ -4,8 +4,8 @@ The website of **CCATS**, the Catalogue of Clusters, Associations, and Tidal Str
 published at <https://ccats.io>.
 
 It is built with [SvelteKit](https://svelte.dev/docs/kit) and [Tailwind CSS](https://tailwindcss.com)
-and hosted as a static site on GitHub Pages. Every page is generated when the site is
-built, including one page for each entry of the catalogue, and the search runs
+and hosted as a static site on GitHub Pages. In full mode, every page is generated when
+the site is built, including one page for each entry of the catalogue, and the search runs
 entirely in the browser.
 
 ## Developing
@@ -17,11 +17,11 @@ npm install
 npm run dev
 ```
 
-`npm run dev` first converts the catalogue (see below) and then starts a development
-server. Other scripts:
+`npm run dev` starts a development server, first converting the catalogue in full mode
+(see below). Other scripts:
 
 ```sh
-npm run build      # convert the catalogue and build the static site into build/
+npm run build      # build the static site into build/ (convert the catalogue in full mode)
 npm run preview    # serve the built site
 npm run check      # type-check the project
 npm run lint       # check formatting and lint
@@ -29,26 +29,47 @@ npm run test:unit  # test the naming, formatting and search logic
 npm test           # install browsers, build, and run the browser tests
 ```
 
+## Early and full versions
+
+Early mode is the default. It is on unless `PUBLIC_EARLY_VERSION` is exactly `false`, so
+`PUBLIC_EARLY_VERSION=true npm run build` explicitly selects it too. The early home page is
+a stub: catalogue search, cluster entry pages, all `/plot-experiment` routes and the
+generated `/data/clusters.json` are disabled, and the footer omits the catalogue entry count
+and generation date. The About page, the standalone interactive figure at `explore.html`,
+and the Zenodo download link remain available.
+
+Early builds need neither `data/clusters.parquet` nor `static/data/clusters.json`. The
+catalogue script skips the conversion and removes any stale generated `clusters.json` so it
+is not published. A post-build cleanup also omits generated plotting data and any disabled
+catalogue or plotting routes from `build/`.
+
+Full mode is opt-out. To restore the complete site, including search, cluster pages, plotting
+experiments and catalogue conversion, run:
+
+```sh
+PUBLIC_EARLY_VERSION=false npm run build
+```
+
 ## Where things are
 
 | Path                          | What it is                                                             |
 | ----------------------------- | ---------------------------------------------------------------------- |
-| `data/clusters.parquet`       | The catalogue. The only input of the website.                          |
-| `scripts/build-catalogue.mjs` | Converts the catalogue into the file the website reads.                |
-| `static/data/clusters.json`   | What the conversion writes. Generated, not kept in git.                |
+| `data/clusters.parquet`       | The full-mode catalogue input.                                         |
+| `scripts/build-catalogue.mjs` | Converts the catalogue into the file the full website reads.           |
+| `static/data/clusters.json`   | What full-mode conversion writes. Generated, not kept in git.          |
 | `src/lib/catalogue/fields.ts` | The name, unit and number of decimals shown for each catalogue column. |
 | `src/lib/catalogue/search.ts` | The search and the sorting of the results.                             |
-| `src/routes/about/*/+page.md` | The pages of the About section.                                        |
+| `src/routes/about/+page.md`   | All editable content of the About page.                                |
 | `src/routes/layout.css`       | The colours and the dark mode.                                         |
 | `static/CNAME`                | The domain the site is served from.                                    |
 
-## The catalogue
+## The catalogue (full mode)
 
-The website is built from `data/clusters.parquet`. Before every `npm run dev` and
-`npm run build`, `scripts/build-catalogue.mjs` reads it and writes
+In full mode, the website is built from `data/clusters.parquet`. Before every
+`npm run dev` and `npm run build`, `scripts/build-catalogue.mjs` reads it and writes
 `static/data/clusters.json`. To replace the catalogue, put a new `clusters.parquet`
 in `data/` and build again. (`data/members.parquet` is not used by the website yet
-and is not kept in git because of its size.)
+and is not kept in git because of its size.) Early mode skips this conversion entirely.
 
 The conversion keeps every column of the parquet file unchanged and adds two fields:
 
@@ -67,33 +88,21 @@ anyone to fetch the catalogue as JSON: <https://ccats.io/data/clusters.json>.
 
 ## Changing what is shown for a parameter
 
-The labels, units and number of decimals on the entry pages and in the search
+In full mode, the labels, units and number of decimals on the entry pages and in the search
 results come from `src/lib/catalogue/fields.ts`. To show a new catalogue column,
-add it to the `Cluster` type in `src/lib/catalogue/types.ts` and to `FIELDS`, and
-describe it on the About page `src/routes/about/parameters/+page.md`.
+add it to the `Cluster` type in `src/lib/catalogue/types.ts` and to `FIELDS`.
 
-## Adding a page to the About section
+## Editing the About page
 
-Create a folder in `src/routes/about` with a `+page.md` file in it, for example
-`src/routes/about/citing/+page.md`. The first heading of the file is the title of the
-page, and its first paragraph is the summary shown in the list on the About page.
-A page appears in that list and in the sitemap by itself. To fix its place in the
-list, add an `order` to the frontmatter of the file:
+All About content is in `src/routes/about/+page.md`. Use Markdown headings for sections,
+and use anchors such as `#parameters` for links to sections on the same page.
+`src/routes/about/+layout.svelte` only supplies the title, centered wrapper and styling.
 
-```md
----
-order: 5
----
+## Plotting experiment (full mode)
 
-# Citing the catalogue
-
-First paragraph, shown as the summary.
-```
-
-## Plotting experiment
-
-The main four-panel LayerCake experiment is available at `/plot-experiment` (also at
-`/plot-experiment/panels`): l vs. b, proper motions, l vs. parallax, and a colour–magnitude diagram.
+These routes are disabled in early mode. In full mode, the main four-panel LayerCake
+experiment is available at `/plot-experiment` (also at `/plot-experiment/panels`): l vs. b,
+proper motions, l vs. parallax, and a colour–magnitude diagram.
 Hovering links the same member across all four panels and reveals its `source_id` in the key.
 
 The `regl-scatterplot` and LayerCake renderer comparison is at `/plot-experiment/compare`. All plotting

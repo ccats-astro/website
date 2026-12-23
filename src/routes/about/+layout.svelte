@@ -1,44 +1,15 @@
 <script lang="ts">
-	import { page } from '$app/state';
-	import { resolve } from '$app/paths';
-	import { ABOUT_PAGES } from '#lib/about.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
-
-	/**
-	 * The page being read, or null on the index of the About section.
-	 *
-	 * SvelteKit gives a layout only its data and its children, so the title of
-	 * the page does not reach this layout as a prop. ABOUT_PAGES is made from
-	 * the plugin data of every About page, so the page is found in it by its
-	 * address.
-	 */
-	const current = $derived(ABOUT_PAGES.find((entry) => entry.href === page.url.pathname) ?? null);
 </script>
 
 <svelte:head>
-	{#if current !== null}
-		<title>{current.title} · CCATS</title>
-	{/if}
+	<title>About · CCATS</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-content px-4 py-10 sm:px-6 sm:py-14">
-	<div>
-		{#if current !== null}
-			<nav aria-label="Breadcrumb" class="mb-6 text-sm text-soft">
-				<ol class="flex flex-wrap items-center">
-					<li><a href={resolve('/about')} class="hover:text-ink">About</a></li>
-					<li aria-current="page" class="flex items-center">
-						<span aria-hidden="true" class="mx-2">/</span>
-						{current.title}
-					</li>
-				</ol>
-			</nav>
-		{/if}
-
-		<article class="about">{@render children()}</article>
-	</div>
+	<article class="about">{@render children()}</article>
 </div>
 
 <style>

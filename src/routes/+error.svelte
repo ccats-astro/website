@@ -7,7 +7,7 @@
 		const own = page.error?.message;
 		if (own) return own;
 		return page.status === 404
-			? 'There is no page at this address.'
+			? "NGC 404 Error: there's "
 			: 'Something went wrong while loading this page.';
 	});
 </script>
