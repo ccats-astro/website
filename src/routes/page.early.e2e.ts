@@ -20,8 +20,13 @@ test('the early home page is a stub and keeps Explore and Zenodo links', async (
 	// Assert the sentence as rendered text so the links inside it do not split the match.
 	await expect(main).toContainText(SECOND_STUB_SENTENCE);
 	await expect(page.getByRole('searchbox')).toHaveCount(0);
-	await expect(page.locator('footer')).not.toContainText('entries');
-	await expect(page.locator('footer')).not.toContainText('Generated on');
+	const footer = page.locator('footer');
+	await expect(footer).not.toContainText('entries');
+	await expect(footer).not.toContainText('Generated on');
+	await expect(footer.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute(
+		'href',
+		'https://github.com/ccats-astro'
+	);
 
 	await expect(
 		page.getByRole('link', {

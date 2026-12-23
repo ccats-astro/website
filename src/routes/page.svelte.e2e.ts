@@ -115,6 +115,10 @@ test('the footer carries catalogue facts, copyright and the download link on eve
 			'href',
 			'https://zenodo.org/records/25562149'
 		);
+		await expect(footer.getByRole('link', { name: 'GitHub', exact: true })).toHaveAttribute(
+			'href',
+			'https://github.com/ccats-astro'
+		);
 	}
 });
 
