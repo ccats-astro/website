@@ -15,6 +15,10 @@ test('the early home page is a stub and keeps Explore and Zenodo links', async (
 	});
 
 	await page.goto('/');
+	await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+		'content',
+		'Catalogue - CCATS'
+	);
 	const main = page.locator('main');
 	await expect(main).toContainText(FIRST_STUB_SENTENCE);
 	// Assert the sentence as rendered text so the links inside it do not split the match.
@@ -33,7 +37,7 @@ test('the early home page is a stub and keeps Explore and Zenodo links', async (
 			name: 'exploring the catalogue using our interactive figure',
 			exact: true
 		})
-	).toHaveAttribute('href', /\/explore\.html$/);
+	).toHaveAttribute('href', /\/explore$/);
 	await expect(
 		page.getByRole('link', { name: 'downloading it from Zenodo', exact: true })
 	).toHaveAttribute('href', 'https://zenodo.org/records/25562149');
@@ -66,7 +70,7 @@ test('the early sitemap keeps About and Explore but omits disabled routes', asyn
 	expect(response.ok()).toBeTruthy();
 	const sitemap = await response.text();
 	expect(sitemap).toContain('/about');
-	expect(sitemap).toContain('/explore.html');
+	expect(sitemap).toContain('/explore');
 	expect(sitemap).not.toContain('/cluster/');
 	expect(sitemap).not.toContain('/plot-experiment');
 });

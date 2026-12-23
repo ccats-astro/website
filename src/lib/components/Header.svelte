@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { asset, resolve } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import { getExploreHref } from '#lib/explore.js';
 
 	const pathname = $derived(page.url.pathname);
-	const exploreHref = asset('explore.html');
+	const exploreHref = getExploreHref();
 
 	/** The catalogue is the home page and the pages of its entries. */
 	const catalogueIsCurrent = $derived(pathname === '/' || pathname.startsWith('/cluster'));

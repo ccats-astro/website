@@ -224,16 +224,50 @@ test('the About page and the standalone 3D figure are reachable', async ({ page 
 	await page.goto('/');
 	const navigation = page.getByRole('navigation', { name: 'Main' });
 	await navigation.getByRole('link', { name: 'Explore in 3D' }).click();
-	await expect(page).toHaveURL(/\/explore\.html$/);
+	await expect(page).toHaveURL(/\/explore$/);
 	await expect(page).toHaveTitle('CCATS: star clusters in Gaia DR4');
 });
 
-test('the prerendered legacy Explore redirect reaches the standalone figure', async ({ page }) => {
-	// Request the file explicitly because Vite preview's clean-URL handling
-	// otherwise bypasses the directory index containing the SvelteKit redirect.
-	await page.goto('/explore/index.html');
-	await expect(page).toHaveURL(/\/explore\.html$/);
+test('the .html Explore address redirects to the clean URL', async ({ page }) => {
+	await page.goto('/explore.html');
+	await expect(page).toHaveURL(/\/explore$/);
 	await expect(page).toHaveTitle('CCATS: star clusters in Gaia DR4');
+});
+
+test('pages share Open Graph metadata and the social image', async ({ page }) => {
+	await page.goto('/about');
+	await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+		'content',
+		'About - CCATS'
+	);
+	await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', 'CCATS');
+	await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+		'content',
+		/\/opengraph\.png$/
+	);
+	await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute('content', '2560');
+	await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute('content', '1440');
+	await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', /\/about$/);
+
+	await page.goto('/cluster/ngc-6709');
+	await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+		'content',
+		'NGC 6709 - CCATS'
+	);
+
+	await page.goto('/explore');
+	await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+		'content',
+		'Explore - CCATS'
+	);
+	await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+		'content',
+		'https://ccats.io/explore'
+	);
+
+	const image = await page.request.get('/opengraph.png');
+	expect(image.status()).toBe(200);
+	expect(image.headers()['content-type']).toMatch(/^image\/png\b/);
 });
 
 test('an unknown address returns a rendered 404 page', async ({ page }) => {

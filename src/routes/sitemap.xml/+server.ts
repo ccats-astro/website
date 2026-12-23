@@ -7,7 +7,7 @@ export const prerender = true;
 
 /** Lists every page of the site for search engines. Generated when the site is built. */
 export const GET: RequestHandler = async () => {
-	const pages = ['', '/explore.html', '/about'];
+	const pages = ['', '/explore', '/about'];
 	const locations = [...pages];
 
 	if (!PUBLIC_EARLY_VERSION) {

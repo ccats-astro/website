@@ -10,6 +10,7 @@
 		"prettier.config.js",
 		"eslint.config.js",
 		"playwright.config.ts",
-		"playwright.early.config.ts"
+		"playwright.early.config.ts",
+		"playwright.dev.config.ts"
 	]
 }

@@ -7,5 +7,5 @@ export default defineConfig({
 	},
 	use: { baseURL: 'http://localhost:4173' },
 	testMatch: '**/*.e2e.{ts,js}',
-	testIgnore: '**/*.early.e2e.{ts,js}'
+	testIgnore: ['**/*.early.e2e.{ts,js}', '**/*.dev.e2e.{ts,js}']
 });

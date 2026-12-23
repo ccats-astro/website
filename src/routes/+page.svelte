@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { PUBLIC_EARLY_VERSION } from '$app/env/public';
-	import { asset } from '$app/paths';
 	import CatalogueSearch from '#lib/components/CatalogueSearch.svelte';
+	import { getExploreHref } from '#lib/explore.js';
 	import { SITE } from '#lib/site.js';
 </script>
 
@@ -17,7 +17,7 @@
 			<p>
 				For now, you might want to try
 				<a
-					href={asset('explore.html')}
+					href={getExploreHref()}
 					data-sveltekit-reload
 					rel="external"
 					class="text-accent hover:underline"

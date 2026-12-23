@@ -22,8 +22,9 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test:unit": "node --test \"scripts/**/*.test.mjs\" \"src/**/*.test.ts\"",
-		"test:e2e": "playwright install && playwright test --config playwright.config.ts && playwright test --config playwright.early.config.ts",
+		"test:e2e": "playwright install && playwright test --config playwright.config.ts && playwright test --config playwright.early.config.ts && playwright test --config playwright.dev.config.ts",
 		"test:e2e:early": "playwright install && playwright test --config playwright.early.config.ts",
+		"test:e2e:dev": "playwright install && playwright test --config playwright.dev.config.ts",
 		"test": "npm run test:e2e"
 	},
 	"devDependencies": {

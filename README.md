@@ -35,8 +35,8 @@ Early mode is the default. It is on unless `PUBLIC_EARLY_VERSION` is exactly `fa
 `PUBLIC_EARLY_VERSION=true npm run build` explicitly selects it too. The early home page is
 a stub: catalogue search, cluster entry pages, all `/plot-experiment` routes and the
 generated `/data/clusters.json` are disabled, and the footer omits the catalogue entry count
-and generation date. The About page, the standalone interactive figure at `explore.html`,
-and the Zenodo download link remain available.
+and generation date. The About page, the standalone interactive figure at `/explore`
+(source file `static/explore.html` on disk), and the Zenodo download link remain available.
 
 Early builds need neither `data/clusters.parquet` nor `static/data/clusters.json`. The
 catalogue script skips the conversion and removes any stale generated `clusters.json` so it
@@ -120,6 +120,12 @@ npm run dev
 Then open <http://localhost:5173/plot-experiment> or
 <http://localhost:5173/plot-experiment/compare>. Generated files in `static/experiment/` are ignored
 by git. Without them, the pages explain how to generate the data instead of failing the build.
+
+## Social sharing
+
+SvelteKit pages get their Open Graph metadata from `src/routes/+layout.svelte`; the standalone
+figure declares its own tags in `static/explore.html`. Social titles use the format
+`Page - CCATS`, and pages share the 2560x1440 image at `static/opengraph.png` (`/opengraph.png`).
 
 ## Deploying
 

@@ -1,13 +1,14 @@
-import { asset } from '$app/paths';
-import { redirect } from '@sveltejs/kit';
+import { readFile } from 'node:fs/promises';
 import type { RequestHandler } from './$types';
 
-export const prerender = true;
+export const prerender = false;
 
-// Write the prerendered redirect to explore/index.html so it does not
-// overwrite the standalone figure at explore.html.
-export const trailingSlash = 'always';
+const FILE = 'static/explore.html';
 
-export const GET: RequestHandler = () => {
-	redirect(308, asset('explore.html'));
+/** Serve the standalone figure at its clean address during development. */
+export const GET: RequestHandler = async () => {
+	const html = await readFile(FILE, 'utf8');
+	return new Response(html, {
+		headers: { 'content-type': 'text/html; charset=utf-8' }
+	});
 };
