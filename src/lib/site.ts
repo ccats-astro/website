@@ -6,5 +6,5 @@ export const SITE = {
 	/** Where the site is published. */
 	origin: 'https://ccats.io',
 	description:
-		'A catalogue of star clusters, associations and tidal streams in the Milky Way. Look up entries by name.'
+		'The Catalogue of Clusters, Associations and Tidal Streams is a cross-survey catalogue of resolved star clusters and streams.'
 } as const;
